@@ -4,6 +4,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * Класс Chef представляет повара ресторана
  *
  * Каждый повар работает в отдельном потоке, получает заказы и готовит их
+ * 
+ * @author Татьяна Сосновских
  */
 public class Chef implements Runnable {
 

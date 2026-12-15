@@ -1,5 +1,7 @@
 /**
  * Класс Statistics хранит статистику работы ресторана
+ * 
+ * @author Татьяна Сосновских
  */
 public class Statistics {
 

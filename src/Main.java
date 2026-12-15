@@ -1,5 +1,7 @@
 /**
  * Проверка работы классов Kitchen, Chef и Statistics
+ * 
+ * @author Татьяна Сосновских
  */
 public class Main {
     public static void main(String[] args) {
