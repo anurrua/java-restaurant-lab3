@@ -1,34 +1,58 @@
-
 /**
- * Временный класс Main для проверки ConsoleUI.
- * Проверяет ввод параметров моделирования ресторана.
- *
- * @author Анна Капина
+ * Проверка работы классов Kitchen, Chef и Statistics
+ * 
+ * @author Татьяна Сосновских
  */
 public class Main {
-
-    /**
-     * Запускает проверку взаимодействия с пользователем.
-     *
-     * @param args аргументы командной строки
-     */
     public static void main(String[] args) {
+        Kitchen kitchen = new Kitchen(2);
 
-        ConsoleUI consoleUI = new ConsoleUI();
+        Statistics statistics = new Statistics();
 
-        System.out.println("=== Проверка ConsoleUI ===");
+        Chef chef1 = new Chef("Повар-1", kitchen, statistics);
+        Chef chef2 = new Chef("Повар-2", kitchen, statistics);
+        Chef chef3 = new Chef("Повар-3", kitchen, statistics);
 
-        int waiters = consoleUI.inputWaiters();
-        int chefs = consoleUI.inputChefs();
-        int stoves = consoleUI.inputStoves();
-        int workTime = consoleUI.inputWorkTime();
+        Thread thread1 = new Thread(chef1);
+        Thread thread2 = new Thread(chef2);
+        Thread thread3 = new Thread(chef3);
 
-        System.out.println("\n=== Введённые параметры ===");
-        System.out.println("Количество официантов: " + waiters);
-        System.out.println("Количество поваров: " + chefs);
-        System.out.println("Количество плит: " + stoves);
-        System.out.println("Время работы: " + workTime + " секунд");
+        thread1.start();
+        thread2.start();
+        thread3.start();
 
-        System.out.println("\nПроверка ConsoleUI завершена!");
+        int totalOrders = 5;
+
+        try {
+            kitchen.getOrders().put(new Order(1, "Пицца"));
+            kitchen.getOrders().put(new Order(2, "Паста"));
+            kitchen.getOrders().put(new Order(3, "Салат"));
+            kitchen.getOrders().put(new Order(4, "Стейк"));
+            kitchen.getOrders().put(new Order(5, "Суп"));
+
+            System.out.println("Все заказы добавлены");
+
+            while (statistics.getPreparedOrders() < totalOrders) {
+                Thread.sleep(100);
+            }
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        thread1.interrupt();
+        thread2.interrupt();
+        thread3.interrupt();
+
+        try {
+            thread1.join();
+            thread2.join();
+            thread3.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        System.out.println();
+        System.out.println("=== Приготовлено заказов: " + statistics.getPreparedOrders() + " ===");
     }
 }
