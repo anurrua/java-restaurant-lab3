@@ -1,26 +1,23 @@
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Класс Waiter моделирует работу официанта ресторана
+ * Класс Waiter моделирует работу официанта ресторана (Producer).
  *
- * Каждый официант работает в отдельном потоке
- * Он создает заказы через случайные промежутки времени
- * и помещает их в общую очередь BlockingQueue
+ * Каждый официант работает в отдельном потоке, создаёт заказы со случайным
+ * составом блюд через случайные интервалы времени и помещает их в общую очередь.
  *
  * @author Анна Капина
  */
 public class Waiter implements Runnable {
 
-    /**
-     * Счетчик для создания уникальных номеров заказов
-     */
+    /** Счётчик для создания уникальных номеров заказов. */
     private static final AtomicInteger ORDER_COUNTER = new AtomicInteger(1);
 
-    /**
-     * Меню ресторана
-     */
+    /** Меню ресторана. */
     private static final String[] MENU = {
             "Пицца",
             "Паста",
@@ -31,59 +28,56 @@ public class Waiter implements Runnable {
             "Американо"
     };
 
-    /**
-     * Номер официанта
-     */
     private final int waiterId;
-
-    /**
-     * Общая очередь заказов ресторана
-     */
     private final BlockingQueue<Order> orders;
+    private final Statistics statistics;
+    private final long workTimeMillis;
 
-    /**
-     * Продолжительность работы официанта в миллисекундах
-     */
-    private final long workTime;
-
-    /**
-     * Создает нового официанта
-     *
-     * @param waiterId номер официанта
-     * @param orders общая очередь заказов
-     * @param workTime продолжительность работы в миллисекундах
-     */
-    public Waiter(int waiterId, BlockingQueue<Order> orders, long workTime) {
+    public Waiter(int waiterId, BlockingQueue<Order> orders, Statistics statistics, long workTimeMillis) {
         this.waiterId = waiterId;
         this.orders = orders;
-        this.workTime = workTime;
+        this.statistics = statistics;
+        this.workTimeMillis = workTimeMillis;
     }
 
-    /**
-     * Запускает работу официанта в отдельном потоке
-     *
-     * Официант ожидает случайное время,
-     * создает заказ и помещает его в очередь
-     */
     @Override
     public void run() {
-        long startTime = System.currentTimeMillis();
+        long deadline = System.currentTimeMillis() + workTimeMillis;
         try {
-            while (System.currentTimeMillis() - startTime < workTime) {
-                int delay = ThreadLocalRandom.current()
-                        .nextInt(1000, 4001);
-                Thread.sleep(delay);
-                if (System.currentTimeMillis() - startTime >= workTime) {
+            while (System.currentTimeMillis() < deadline) {
+                long remaining = deadline - System.currentTimeMillis();
+                if (remaining <= 0) {
                     break;
                 }
-                String dish = MENU[ ThreadLocalRandom.current() .nextInt(MENU.length) ];
-                Order order = new Order( ORDER_COUNTER.getAndIncrement(), dish );
+                int delay = ThreadLocalRandom.current().nextInt(300, 1501);
+                Thread.sleep(Math.min(delay, (int) Math.min(remaining, Integer.MAX_VALUE)));
+
+                if (System.currentTimeMillis() >= deadline) {
+                    break;
+                }
+
+                List<String> dishes = generateRandomDishes();
+                int orderId = ORDER_COUNTER.getAndIncrement();
+                Order order = new Order(orderId, dishes);
+
                 orders.put(order);
-                System.out.println( "Официант " + waiterId + " принял " + order );
+                statistics.recordCreated();
+                Restaurant.log("Официант " + waiterId + " принял " + order);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            System.out.println( "Официант " + waiterId + " закончил работу." );
+        } finally {
+            Restaurant.log("Официант " + waiterId + " завершил приём заказов.");
         }
+    }
+
+    private List<String> generateRandomDishes() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        int dishCount = random.nextInt(1, 4); // от 1 до 3 блюд в заказе
+        List<String> selected = new ArrayList<>(dishCount);
+        for (int i = 0; i < dishCount; i++) {
+            selected.add(MENU[random.nextInt(MENU.length)]);
+        }
+        return selected;
     }
 }

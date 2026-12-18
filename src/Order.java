@@ -1,74 +1,68 @@
+import java.util.Collections;
+import java.util.List;
+
 /**
- * Класс Order представляет заказ посетителя ресторана
- * Хранит номер заказа, название блюда и время его создания
- *
- * Каждый заказ создается официантом и передается на кухню
+ * Класс Order представляет заказ посетителя ресторана.
+ * Хранит уникальный номер заказа, состав (список блюд) и время создания.
  *
  * @author Анна Капина
  */
 public class Order {
 
-    /**
-     * Уникальный номер заказа
-     */
+    /** Специальный сигнал остановки для штатного завершения работы поваров. */
+    public static final int STOP_ORDER_ID = -1;
+
+    /** Уникальный номер заказа (или STOP_ORDER_ID для сигнала остановки). */
     private final int id;
 
-    /**
-     * Название заказанного блюда
-     */
-    private final String dishName;
+    /** Список блюд в заказе. */
+    private final List<String> dishes;
 
-    /**
-     * Время создания заказа в миллисекундах
-     */
+    /** Время создания заказа в миллисекундах. */
     private final long createdTime;
 
     /**
-     * Создает новый заказ
+     * Создаёт новый заказ с указанным составом блюд.
      *
      * @param id уникальный номер заказа
-     * @param dishName название заказанного блюда
+     * @param dishes список блюд в заказе
      */
-    public Order(int id, String dishName) {
+    public Order(int id, List<String> dishes) {
         this.id = id;
-        this.dishName = dishName;
+        this.dishes = dishes == null ? Collections.emptyList() : List.copyOf(dishes);
         this.createdTime = System.currentTimeMillis();
     }
 
     /**
-     * Возвращает номер заказа
+     * Создаёт служебный заказ-сигнал остановки.
      *
-     * @return номер заказа
+     * @return заказ с идентификатором STOP_ORDER_ID
      */
+    public static Order poisonPill() {
+        return new Order(STOP_ORDER_ID, Collections.emptyList());
+    }
+
+    public boolean isPoisonPill() {
+        return id == STOP_ORDER_ID;
+    }
+
     public int getId() {
         return id;
     }
 
-    /**
-     * Возвращает название блюда
-     *
-     * @return название блюда
-     */
-    public String getDishName() {
-        return dishName;
+    public List<String> getDishes() {
+        return dishes;
     }
 
-    /**
-     * Возвращает время создания заказа
-     *
-     * @return время создания в миллисекундах
-     */
     public long getCreatedTime() {
         return createdTime;
     }
 
-    /**
-     * Возвращает текстовое представление заказа
-     *
-     * @return строка с номером заказа и названием блюда
-     */
     @Override
     public String toString() {
-        return "Заказ №" + id + ": " + dishName;
+        if (isPoisonPill()) {
+            return "STOP_ORDER";
+        }
+        return "Заказ №" + id + ": " + String.join(", ", dishes);
     }
 }

@@ -3,45 +3,48 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Semaphore;
 
 /**
- * Класс Kitchen представляет кухню ресторана
+ * Класс Kitchen представляет кухню ресторана.
+ * Хранит общую ограниченную очередь заказов и семафор,
+ * ограничивающий одновременное использование оборудования.
  *
- * Хранит общую очередь заказов и ограниченное количество
- * кухонного оборудования, используемого поварами
- * 
  * @author Татьяна Сосновских
  */
 public class Kitchen {
 
-    /** Общая очередь заказов */
+    /** Общая очередь заказов с ограниченной вместимостью. */
     private final BlockingQueue<Order> orders;
 
-    /** Ограниченное количество кухонного оборудования */
+    /** Семафор кухонного оборудования (честный режим предотвращает голодание потоков). */
     private final Semaphore equipment;
 
     /**
-     * Создает кухню
+     * Создаёт кухню с вместимостью очереди по умолчанию (10 заказов).
      *
      * @param equipmentCount количество единиц оборудования
      */
     public Kitchen(int equipmentCount) {
-        this.orders = new LinkedBlockingQueue<>();
-        this.equipment = new Semaphore(equipmentCount);
+        this(equipmentCount, 10);
     }
 
     /**
-     * Возвращает очередь заказов
+     * Создаёт кухню с заданным количеством оборудования и вместимостью очереди.
      *
-     * @return очередь заказов
+     * @param equipmentCount количество единиц оборудования
+     * @param queueCapacity максимальное количество ожидающих заказов
      */
+    public Kitchen(int equipmentCount, int queueCapacity) {
+        if (equipmentCount <= 0 || queueCapacity <= 0) {
+            throw new IllegalArgumentException(
+                    "Количество оборудования и вместимость очереди должны быть положительными.");
+        }
+        this.orders = new LinkedBlockingQueue<>(queueCapacity);
+        this.equipment = new Semaphore(equipmentCount, true);
+    }
+
     public BlockingQueue<Order> getOrders() {
         return orders;
     }
 
-    /**
-     * Возвращает семафор кухонного оборудования
-     *
-     * @return семафор оборудования
-     */
     public Semaphore getEquipment() {
         return equipment;
     }

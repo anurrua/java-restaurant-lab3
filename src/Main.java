@@ -1,58 +1,38 @@
 /**
- * Проверка работы классов Kitchen, Chef и Statistics
- * 
- * @author Татьяна Сосновских
+ * Точка входа в программу моделирования работы ресторана.
+ * Получает параметры от пользователя, запускает симуляцию и выводит отчёт.
+ *
+ * @author Екатерина Ершова
  */
 public class Main {
+
     public static void main(String[] args) {
-        Kitchen kitchen = new Kitchen(2);
+        ConsoleUI consoleUI = new ConsoleUI();
 
+        System.out.println("========== МОДЕЛИРОВАНИЕ РАБОТЫ РЕСТОРАНА ==========");
+
+        int waiterCount = consoleUI.inputWaiters();
+        int chefCount = consoleUI.inputChefs();
+        int equipmentCount = consoleUI.inputStoves();
+        int workTimeSeconds = consoleUI.inputWorkTime();
+
+        Kitchen kitchen = new Kitchen(equipmentCount, 10);
         Statistics statistics = new Statistics();
+        Restaurant restaurant = new Restaurant(kitchen, statistics);
 
-        Chef chef1 = new Chef("Повар-1", kitchen, statistics);
-        Chef chef2 = new Chef("Повар-2", kitchen, statistics);
-        Chef chef3 = new Chef("Повар-3", kitchen, statistics);
-
-        Thread thread1 = new Thread(chef1);
-        Thread thread2 = new Thread(chef2);
-        Thread thread3 = new Thread(chef3);
-
-        thread1.start();
-        thread2.start();
-        thread3.start();
-
-        int totalOrders = 5;
+        long workTimeMillis = workTimeSeconds * 1000L;
+        restaurant.startRestaurant(waiterCount, chefCount, workTimeMillis);
 
         try {
-            kitchen.getOrders().put(new Order(1, "Пицца"));
-            kitchen.getOrders().put(new Order(2, "Паста"));
-            kitchen.getOrders().put(new Order(3, "Салат"));
-            kitchen.getOrders().put(new Order(4, "Стейк"));
-            kitchen.getOrders().put(new Order(5, "Суп"));
-
-            System.out.println("Все заказы добавлены");
-
-            while (statistics.getPreparedOrders() < totalOrders) {
-                Thread.sleep(100);
-            }
-
+            Thread.sleep(workTimeMillis);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        }
-
-        thread1.interrupt();
-        thread2.interrupt();
-        thread3.interrupt();
-
-        try {
-            thread1.join();
-            thread2.join();
-            thread3.join();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            Restaurant.log("Главный поток получил сигнал прерывания.");
+        } finally {
+            restaurant.closeRestaurant();
         }
 
         System.out.println();
-        System.out.println("=== Приготовлено заказов: " + statistics.getPreparedOrders() + " ===");
+        statistics.printStatistics();
     }
 }
