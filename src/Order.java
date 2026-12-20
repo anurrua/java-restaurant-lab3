@@ -42,18 +42,38 @@ public class Order {
         return new Order(STOP_ORDER_ID, Collections.emptyList());
     }
 
+    /**
+     * Проверяет, является ли заказ служебным сигналом остановки.
+     *
+     * @return {@code true}, если это сигнал остановки, иначе {@code false}
+     */
     public boolean isPoisonPill() {
         return id == STOP_ORDER_ID;
     }
 
+    /**
+     * Возвращает уникальный идентификатор заказа.
+     *
+     * @return номер заказа
+     */
     public int getId() {
         return id;
     }
 
+    /**
+     * Возвращает неизменяемый список блюд в заказе.
+     *
+     * @return список названий блюд
+     */
     public List<String> getDishes() {
         return dishes;
     }
 
+    /**
+     * Возвращает время создания заказа.
+     *
+     * @return метка времени в миллисекундах
+     */
     public long getCreatedTime() {
         return createdTime;
     }

@@ -14,6 +14,14 @@ public class Chef implements Runnable {
     private final Kitchen kitchen;
     private final Statistics statistics;
 
+
+    /**
+     * Создаёт экземпляр повара.
+     *
+     * @param name       имя повара для отображения в логах и статистике
+     * @param kitchen    кухня, откуда берутся заказы и запрашивается оборудование
+     * @param statistics объект для учёта статистики приготовления
+     */
     public Chef(String name, Kitchen kitchen, Statistics statistics) {
         this.name = name;
         this.kitchen = kitchen;

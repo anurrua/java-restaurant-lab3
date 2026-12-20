@@ -27,14 +27,29 @@ public class Statistics {
         }
     }
 
+    /**
+     * Увеличивает счётчик принятых официантами заказов на единицу.
+     */
     public synchronized void recordCreated() {
         createdOrders++;
     }
 
+    /**
+     * Устанавливает общую длительность симуляции для расчёта загрузки поваров.
+     *
+     * @param durationMillis длительность работы ресторана в миллисекундах
+     */
     public synchronized void setSimulationDurationMillis(long durationMillis) {
         this.simulationDurationMillis = Math.max(1L, durationMillis);
     }
 
+    /**
+     * Регистрирует выполненный заказ и обновляет показатели конкретного повара.
+     *
+     * @param chefName    имя повара, выполнившего заказ
+     * @param waitingTime время ожидания заказа в очереди в миллисекундах
+     * @param cookingTime фактическое время приготовления в миллисекундах
+     */
     public synchronized void recordPrepared(
             String chefName, long waitingTime, long cookingTime) {
         preparedOrders++;
@@ -48,14 +63,27 @@ public class Statistics {
         chef.add(safeCook);
     }
 
+    /**
+     * Возвращает общее количество принятых заказов.
+     *
+     * @return число созданных заказов
+     */
     public synchronized int getCreatedOrders() {
         return createdOrders;
     }
 
+    /**
+     * Возвращает общее количество приготовленных заказов.
+     *
+     * @return число выполненных заказов
+     */
     public synchronized int getPreparedOrders() {
         return preparedOrders;
     }
 
+    /**
+     * Формирует и выводит в консоль итоговый отчёт по результатам симуляции.
+     */
     public synchronized void printStatistics() {
         System.out.println("========== ИТОГОВЫЙ ОТЧЁТ ==========");
         System.out.println("Принято заказов: " + createdOrders);

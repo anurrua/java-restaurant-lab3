@@ -25,11 +25,22 @@ public class Restaurant {
     private int chefCount;
     private long startTimeMillis;
 
+    /**
+     * Создаёт объект ресторана с заданной кухней и модулем статистики.
+     *
+     * @param kitchen    кухня с очередью заказов и оборудованием
+     * @param statistics объект сбора статистики симуляции
+     */
     public Restaurant(Kitchen kitchen, Statistics statistics) {
         this.kitchen = kitchen;
         this.statistics = statistics;
     }
 
+    /**
+     * Потокобезопасно выводит сообщение о событии в консоль.
+     *
+     * @param message текст сообщения для логирования
+     */
     public static void log(String message) {
         synchronized (LOG_LOCK) {
             System.out.println(message);

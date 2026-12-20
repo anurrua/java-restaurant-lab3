@@ -33,6 +33,14 @@ public class Waiter implements Runnable {
     private final Statistics statistics;
     private final long workTimeMillis;
 
+    /**
+     * Создаёт экземпляр официанта.
+     *
+     * @param waiterId       уникальный идентификатор официанта
+     * @param orders         общая очередь заказов кухни
+     * @param statistics     объект для регистрации принятых заказов
+     * @param workTimeMillis длительность приёма заказов в миллисекундах
+     */
     public Waiter(int waiterId, BlockingQueue<Order> orders, Statistics statistics, long workTimeMillis) {
         this.waiterId = waiterId;
         this.orders = orders;

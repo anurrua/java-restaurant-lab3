@@ -41,10 +41,20 @@ public class Kitchen {
         this.equipment = new Semaphore(equipmentCount, true);
     }
 
+    /**
+     * Возвращает общую ограниченную очередь заказов.
+     *
+     * @return блокирующая очередь заказов
+     */
     public BlockingQueue<Order> getOrders() {
         return orders;
     }
 
+    /**
+     * Возвращает семафор для управления доступом к кухонному оборудованию.
+     *
+     * @return семафор оборудования
+     */
     public Semaphore getEquipment() {
         return equipment;
     }

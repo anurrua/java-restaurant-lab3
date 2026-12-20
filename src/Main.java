@@ -5,7 +5,11 @@
  * @author Екатерина Ершова
  */
 public class Main {
-
+    /**
+     * Запускает консольное приложение моделирования работы ресторана.
+     *
+     * @param args аргументы командной строки (не используются)
+     */
     public static void main(String[] args) {
         ConsoleUI consoleUI = new ConsoleUI();
 
